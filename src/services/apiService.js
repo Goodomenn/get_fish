@@ -122,6 +122,26 @@ export const DEFAULT_LOCATIONS = [
   }
 ];
 
+// Normalize location records so stale Firestore/cache phone numbers fall back to current defaults
+const LEGACY_BAHIR_DAR_PHONES = new Set(['+251918001234', '251918001234', '0918001234']);
+
+const normalizeLocations = (list) => {
+  if (!Array.isArray(list)) return [];
+  return list.map((loc) => {
+    const fallback = DEFAULT_LOCATIONS.find(
+      (d) => d.id === loc?.id || d.branchId === loc?.branchId
+    );
+    if (!loc || typeof loc !== 'object') return fallback || loc;
+    const compactPhone = typeof loc.phone === 'string' ? loc.phone.replace(/\s+/g, '') : '';
+    const useFallbackPhone = !compactPhone || LEGACY_BAHIR_DAR_PHONES.has(compactPhone);
+    return {
+      ...fallback,
+      ...loc,
+      phone: useFallbackPhone ? (fallback?.phone || '+251 91 874 3493') : loc.phone
+    };
+  });
+};
+
 // Safe timeout wrapper: guarantees Firestore calls never hang or freeze UI
 const withTimeout = (promise, ms = 8000, label = 'Firestore operation') =>
   Promise.race([
@@ -242,10 +262,12 @@ class ApiService {
       // 5. Locations Real-time Listener
       const unsubLocations = onSnapshot(collection(db, 'locations'), (snapshot) => {
         if (!snapshot.empty) {
-          const list = snapshot.docs.map((docSnap) => ({
-            id: docSnap.id,
-            ...docSnap.data()
-          }));
+          const list = normalizeLocations(
+            snapshot.docs.map((docSnap) => ({
+              id: docSnap.id,
+              ...docSnap.data()
+            }))
+          );
           list.sort((a, b) => (a.order || 99) - (b.order || 99));
           safeSetLocalStorage(LOCAL_STORAGE_LOCATIONS, list);
           this.notifySubscribers();
@@ -314,8 +336,20 @@ class ApiService {
     }
     localStorage.setItem(LOCAL_STORAGE_CATEGORIES, JSON.stringify(cats));
 
-    if (!localStorage.getItem(LOCAL_STORAGE_LOCATIONS)) {
+    const rawLocs = localStorage.getItem(LOCAL_STORAGE_LOCATIONS);
+    if (!rawLocs) {
       localStorage.setItem(LOCAL_STORAGE_LOCATIONS, JSON.stringify(DEFAULT_LOCATIONS));
+    } else {
+      try {
+        const parsed = JSON.parse(rawLocs);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          localStorage.setItem(LOCAL_STORAGE_LOCATIONS, JSON.stringify(normalizeLocations(parsed)));
+        } else {
+          localStorage.setItem(LOCAL_STORAGE_LOCATIONS, JSON.stringify(DEFAULT_LOCATIONS));
+        }
+      } catch (e) {
+        localStorage.setItem(LOCAL_STORAGE_LOCATIONS, JSON.stringify(DEFAULT_LOCATIONS));
+      }
     }
 
     if (!localStorage.getItem(LOCAL_STORAGE_SPOTS)) {
@@ -507,7 +541,7 @@ class ApiService {
       try {
         const snap = await withTimeout(getDocs(collection(db, 'locations')), 8000, 'Locations fetch');
         if (!snap.empty) {
-          const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          const list = normalizeLocations(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
           list.sort((a, b) => (a.order || 99) - (b.order || 99));
           localStorage.setItem(LOCAL_STORAGE_LOCATIONS, JSON.stringify(list));
           return list;
@@ -524,8 +558,9 @@ class ApiService {
         if (res.ok) {
           const data = await res.json();
           if (Array.isArray(data) && data.length > 0) {
-            localStorage.setItem(LOCAL_STORAGE_LOCATIONS, JSON.stringify(data));
-            return data;
+            const normalized = normalizeLocations(data);
+            localStorage.setItem(LOCAL_STORAGE_LOCATIONS, JSON.stringify(normalized));
+            return normalized;
           }
         }
       } catch (err) {
@@ -538,7 +573,7 @@ class ApiService {
     if (raw) {
       try {
         const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        if (Array.isArray(parsed) && parsed.length > 0) return normalizeLocations(parsed);
       } catch (e) {}
     }
 
