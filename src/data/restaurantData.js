@@ -42,7 +42,7 @@ export const RESTAURANT_BRANCHES = [
     tagline: 'Fresh Lake Tana Catch & Waterfront Dining',
     badge: 'Flagship • Branch 01',
     address: 'Kebele 13, Near St. Michael Church, Lake Tana Shore, Bahir Dar',
-    phone: '+251 91 800 1234',
+    phone: '+251 91 874 3493',
     email: 'bahirdar@gechfish-restaurant.com',
     hours: {
       lunch: 'Daily: 11:30 AM – 4:00 PM',
@@ -104,7 +104,7 @@ export const RESTAURANT_BRANCHES = [
     tagline: 'Fresh Fish Cuisine & Warm Neighborhood Hospitality',
     badge: 'Branch 03',
     address: 'Bahir Dar, Ethiopia (Near GPS 11.580400, 37.368497)',
-    phone: '+251 91 800 1234',
+    phone: '+251 91 874 3493',
     email: 'bahirdar3@gechfish-restaurant.com',
     hours: {
       lunch: 'Daily: 11:30 AM – 4:00 PM',
@@ -139,7 +139,7 @@ export const RESTAURANT_INFO = {
   tagline: 'Delicious fresh fish and authentic dining',
   subHeading: 'ጌች አሳ • fresh fish',
   address: 'Bahir Dar (Branch 1 & Branch 3) & Addis Ababa (Summit, Behind Chanoli)',
-  phone: '+251 91 800 1234 / +251 97 309 5555',
+  phone: '+251 91 874 3493 / +251 97 309 5555',
   email: 'reservations@gechfish-restaurant.com',
   branches: RESTAURANT_BRANCHES,
   hours: {
