@@ -30,8 +30,8 @@ export default function AboutSection({ onOpenBookTable, onNavigate }) {
               {/* Primary Featured Image: Tender fire-grilled catch */}
               <div className="relative rounded-3xl overflow-hidden border border-gold-500/30 shadow-2xl group">
                 <img
-                  src="https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?auto=format&fit=crop&w=900&q=85"
-                  alt="Tender Fire-Grilled Fresh Fish"
+                  src={`${import.meta.env.BASE_URL || '/'}our-story-platter.jpg`}
+                  alt="Authentic Ethiopian Fresh Fish Platter"
                   className="w-full h-[460px] object-cover group-hover:scale-105 transition duration-700"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#050e17] via-transparent to-transparent opacity-80" />
